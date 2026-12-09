@@ -2,8 +2,18 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>V-Player Mobile</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>V-Player App</title>
+
+    <!-- PWA & Mobile App Meta Tags -->
+    <meta name="theme-color" content="#5b147a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="V-Player">
+    <link id="pwa-manifest" rel="manifest" href="">
+    <link id="apple-touch-icon" rel="apple-touch-icon" href="">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
     <style>
@@ -31,7 +41,7 @@
         body {
             min-height: 100vh;
             min-height: 100dvh;
-            padding: 12px;
+            padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
             overflow-x: hidden;
             color: var(--text);
             background: linear-gradient(-45deg, #ff69b4, #8a2be2, #dda0dd, #c71585);
@@ -73,7 +83,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
             z-index: 20;
         }
 
@@ -88,6 +98,31 @@
             align-items: center;
             gap: 8px;
             cursor: pointer;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .install-app-btn {
+            background: linear-gradient(135deg, #f5deb3, #ffd166);
+            color: #2b1055;
+            border: none;
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        .install-app-btn[hidden] {
+            display: none;
         }
 
         .mode-tabs {
@@ -113,6 +148,34 @@
         .mode-tab:hover {
             background: var(--cream);
             color: #2b1055;
+        }
+
+        /* iOS Install Helper Banner */
+        .ios-install-banner {
+            background: rgba(43, 16, 85, 0.94);
+            border: 2px solid var(--cream);
+            border-radius: 1.25rem;
+            padding: 12px 14px;
+            font-size: 0.86rem;
+            line-height: 1.45;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .ios-install-banner[hidden] {
+            display: none;
+        }
+
+        .ios-install-banner button {
+            background: none;
+            border: 1px solid var(--cream);
+            color: var(--cream);
+            border-radius: 999px;
+            padding: 4px 10px;
+            cursor: pointer;
+            flex-shrink: 0;
         }
 
         #sidebar-active {
@@ -558,6 +621,7 @@
         .video-player-card {
             width: 100%;
             max-width: 720px;
+            margin: 0 auto;
             border: 3px solid var(--cream);
             border-radius: 1.75rem;
             padding: 14px;
@@ -644,7 +708,7 @@
 
         .back-to-top {
             position: fixed;
-            bottom: 14px;
+            bottom: calc(14px + env(safe-area-inset-bottom));
             right: 14px;
             width: 44px;
             height: 44px;
@@ -679,7 +743,7 @@
                 height: 100dvh;
                 background: var(--color-1);
                 border-left: 3px solid var(--cream);
-                padding: 16px;
+                padding: calc(16px + env(safe-area-inset-top)) 16px 16px;
                 gap: 12px;
                 transition: right 0.25s ease;
                 z-index: 30;
@@ -746,33 +810,49 @@
                 <span>V-PLAYER</span>
             </button>
 
-            <div class="mode-tabs">
-                <button type="button" class="mode-tab active" data-view="home">Home</button>
-                <button type="button" class="mode-tab" data-view="music">Music Player</button>
-                <button type="button" class="mode-tab" data-view="video">Video Player</button>
-            </div>
+            <div class="nav-right">
+                <button type="button" id="install-app-btn" class="install-app-btn" hidden>
+                    <i class="fa-solid fa-download"></i>
+                    <span>Install App</span>
+                </button>
 
-            <input type="checkbox" id="sidebar-active" aria-hidden="true">
-            <label for="sidebar-active" class="open-sidebar-button" title="Open menu">
-                <i class="fa-solid fa-bars"></i>
-            </label>
+                <div class="mode-tabs">
+                    <button type="button" class="mode-tab active" data-view="home">Home</button>
+                    <button type="button" class="mode-tab" data-view="music">Music</button>
+                    <button type="button" class="mode-tab" data-view="video">Video</button>
+                </div>
 
-            <label for="sidebar-active" class="drawer-overlay" aria-hidden="true"></label>
-            <div class="drawer-links">
-                <label for="sidebar-active" class="close-sidebar-button" title="Close menu">
-                    <i class="fa-solid fa-circle-xmark"></i>
+                <input type="checkbox" id="sidebar-active" aria-hidden="true">
+                <label for="sidebar-active" class="open-sidebar-button" title="Open menu">
+                    <i class="fa-solid fa-bars"></i>
                 </label>
-                <button type="button" class="drawer-btn active" data-view="home">
-                    <i class="fa-solid fa-house"></i> Home
-                </button>
-                <button type="button" class="drawer-btn" data-view="music">
-                    <i class="fa-solid fa-music"></i> Music Player
-                </button>
-                <button type="button" class="drawer-btn" data-view="video">
-                    <i class="fa-solid fa-film"></i> Video Player
-                </button>
+
+                <label for="sidebar-active" class="drawer-overlay" aria-hidden="true"></label>
+                <div class="drawer-links">
+                    <label for="sidebar-active" class="close-sidebar-button" title="Close menu">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </label>
+                    <button type="button" class="drawer-btn active" data-view="home">
+                        <i class="fa-solid fa-house"></i> Home
+                    </button>
+                    <button type="button" class="drawer-btn" data-view="music">
+                        <i class="fa-solid fa-music"></i> Music Player
+                    </button>
+                    <button type="button" class="drawer-btn" data-view="video">
+                        <i class="fa-solid fa-film"></i> Video Player
+                    </button>
+                </div>
             </div>
         </nav>
+
+        <!-- iOS Safari Install Guide Banner -->
+        <div id="ios-install-banner" class="ios-install-banner" hidden>
+            <span>
+                <i class="fa-solid fa-mobile-screen-button"></i>
+                Install <strong>V-Player</strong> on iPhone/iPad: tap <strong>Share</strong> <i class="fa-solid fa-arrow-up-from-bracket"></i> then <strong>Add to Home Screen</strong>.
+            </span>
+            <button type="button" id="dismiss-ios-banner">Got it</button>
+        </div>
 
         <!-- HOME SECTION -->
         <section id="view-home" class="view-panel active">
@@ -785,11 +865,11 @@
                 </div>
 
                 <div class="home-copy">
-                    <p>This mobile-ready site brings together local music, YouTube song/playlist embeds, and video playback in one place.</p>
-                    <p>Paste a YouTube link or load tracks from your phone and keep local audio playing in the background or on your lock screen.</p>
+                    <p>This installable mobile app brings together local music, YouTube song/playlist embeds, and video playback in one place.</p>
+                    <p>Install it to your home screen for a full-screen app experience and background lock-screen audio controls.</p>
                     <p><u>Don't forget to</u>:</p>
                     <ul class="vertical-list">
-                        <li>Share with your friends</li>
+                        <li>Install V-Player to your home screen</li>
                         <li>Watch your favorite videos or clips</li>
                         <li>Listen to your favorite music and playlists</li>
                     </ul>
@@ -924,8 +1004,106 @@
     </a>
 
     <script>
+        // --- 1. PWA Manifest, App Icon & Service Worker Registration ---
+        (function initPWA() {
+            const appIconSvg =
+                "data:image/svg+xml;utf8," +
+                encodeURIComponent(
+                    `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+                        <defs>
+                            <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#5b147a"/>
+                                <stop offset="100%" stop-color="#c71585"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+                        <circle cx="256" cy="256" r="154" fill="none" stroke="#f5deb3" stroke-width="20"/>
+                        <polygon points="222,188 222,324 334,256" fill="#f5deb3"/>
+                    </svg>`
+                );
+
+            const appleIconLink = document.getElementById("apple-touch-icon");
+            if (appleIconLink) appleIconLink.href = appIconSvg;
+
+            const startUrl = window.location.href.split("#")[0];
+            const manifestData = {
+                name: "V-Player Media App",
+                short_name: "V-Player",
+                description: "Mobile music, YouTube embed, and video player.",
+                start_url: startUrl,
+                scope: "./",
+                display: "standalone",
+                orientation: "portrait-primary",
+                background_color: "#5b147a",
+                theme_color: "#5b147a",
+                icons: [
+                    {
+                        src: appIconSvg,
+                        sizes: "192x192 512x512",
+                        type: "image/svg+xml",
+                        purpose: "any maskable"
+                    }
+                ]
+            };
+
+            const manifestBlob = new Blob([JSON.stringify(manifestData)], {
+                type: "application/manifest+json"
+            });
+            const manifestLink = document.getElementById("pwa-manifest");
+            if (manifestLink) {
+                manifestLink.href = URL.createObjectURL(manifestBlob);
+            }
+
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => {
+                    navigator.serviceWorker.register("./sw.js").catch(() => {});
+                });
+            }
+
+            // Android / Chrome Install Button
+            let deferredPrompt = null;
+            const installBtn = document.getElementById("install-app-btn");
+
+            window.addEventListener("beforeinstallprompt", (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                if (installBtn) installBtn.hidden = false;
+            });
+
+            if (installBtn) {
+                installBtn.addEventListener("click", async () => {
+                    if (!deferredPrompt) return;
+                    deferredPrompt.prompt();
+                    await deferredPrompt.userChoice;
+                    deferredPrompt = null;
+                    installBtn.hidden = true;
+                });
+            }
+
+            window.addEventListener("appinstalled", () => {
+                deferredPrompt = null;
+                if (installBtn) installBtn.hidden = true;
+            });
+
+            // iOS Safari Add-to-Home-Screen Helper
+            const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+            const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+            const iosBanner = document.getElementById("ios-install-banner");
+            const dismissIosBtn = document.getElementById("dismiss-ios-banner");
+
+            if (isIos && !isStandalone && iosBanner && !sessionStorage.getItem("vplayer_ios_dismissed")) {
+                iosBanner.hidden = false;
+            }
+            if (dismissIosBtn && iosBanner) {
+                dismissIosBtn.addEventListener("click", () => {
+                    iosBanner.hidden = true;
+                    sessionStorage.setItem("vplayer_ios_dismissed", "1");
+                });
+            }
+        })();
+
+        // --- 2. Core App Logic ---
         document.addEventListener("DOMContentLoaded", () => {
-            // --- View Switching & Mobile Drawer ---
             const sidebarCheckbox = document.getElementById("sidebar-active");
             const viewButtons = document.querySelectorAll("[data-view]");
             const panels = {
@@ -942,9 +1120,7 @@
                 document.querySelectorAll(".mode-tab, .drawer-btn").forEach((btn) => {
                     btn.classList.toggle("active", btn.dataset.view === viewName);
                 });
-                if (sidebarCheckbox) {
-                    sidebarCheckbox.checked = false;
-                }
+                if (sidebarCheckbox) sidebarCheckbox.checked = false;
                 window.scrollTo({ top: 0, behavior: "smooth" });
             }
 
@@ -952,7 +1128,7 @@
                 btn.addEventListener("click", () => switchView(btn.dataset.view));
             });
 
-            // --- Music Player State ---
+            // Music Player State
             const DEFAULT_COVER =
                 "data:image/svg+xml;utf8," +
                 encodeURIComponent(
@@ -1018,7 +1194,7 @@
                     navigator.mediaSession.metadata = new MediaMetadata({
                         title: track.title || "Unknown Track",
                         artist: track.isYouTube ? "YouTube Music" : "Local Library",
-                        album: "V-Player Mobile",
+                        album: "V-Player",
                         artwork: [{ src: artworkSrc, sizes: "512x512", type: "image/png" }]
                     });
                 } catch {}
@@ -1082,9 +1258,7 @@
             function parseYouTubeUrl(rawUrl) {
                 if (!rawUrl || !rawUrl.trim()) return null;
                 let urlStr = rawUrl.trim();
-                if (!/^https?:\/\//i.test(urlStr)) {
-                    urlStr = "https://" + urlStr;
-                }
+                if (!/^https?:\/\//i.test(urlStr)) urlStr = "https://" + urlStr;
                 let url;
                 try {
                     url = new URL(urlStr);
@@ -1552,7 +1726,7 @@
 
             loadMusicTrack(currentTrack);
 
-            // --- Video Player State ---
+            // Video Player State
             const videoPlaylist = [];
             let currentVideoIndex = 0;
 
